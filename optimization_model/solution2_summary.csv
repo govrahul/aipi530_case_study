@@ -1,0 +1,14 @@
+Item,Value
+Routes used,4
+Depots picked up,36
+Depots shipped,0
+Driving minutes,2657.62
+Driving hours,44.29
+Truck miles,2853.73
+Driver labor ($),321.13
+Truck fuel ($),366.91
+Direct shipping ($),0
+Total weekly cost ($),688.04
+Lower bound ($),581.49
+Optimality gap (%),15.49
+Solver status,feasible (time limit)

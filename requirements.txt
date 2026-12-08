@@ -1,5 +1,5 @@
 pandas
-pyomo
-glpk
-ipykernel
 openpyxl
+pyomo
+highspy
+ipykernel

@@ -10,8 +10,8 @@ The formulation extends the capacitated vehicle routing model from class. It kee
 
 | Symbol | Definition |
 | --- | --- |
-| $V$ | All locations: the Oklahoma Mothers' Milk Bank $B$ plus the 36 depots (37 locations) |
-| $C = V \setminus \{B\}$ | The 36 depots that must be served; indexed by $i$, $j$, $k$ |
+| $V$ | All locations: the Oklahoma Mothers' Milk Bank $B$ plus the 36 depots (37 locations); indexed by $i$, $j$, $k$ |
+| $C = V \setminus \{B\}$ | The 36 depots that must be served |
 | $A = \{(i,j) \in V \times V : i \ne j\}$ | Directed arcs (1,332). Arc $(i,j)$ is a drive from $i$ to $j$; $(j,i)$ is a separate arc because times and distances differ by direction |
 
 ## Parameters
@@ -22,10 +22,10 @@ All values come from the case or the supplied data files. The cost coefficients 
 | --- | --- | --- | --- |
 | $t_{ij}$ | Driving time from $i$ to $j$ | Driving Distance and Time-1.xlsx | minutes |
 | $d_{ij}$ | Driving distance from $i$ to $j$ | Driving Distance and Time-1.xlsx | miles |
-| $\alpha$ | Driver labor cost per driving minute | 7.25 / 60 = 0.120833 | \$ per minute |
-| $\beta$ | Fuel cost per mile | 2.70 / 21 = 0.128571 | \$ per mile |
-| $r$ | Direct shipping rate, depot to bank | 1.00 | \$ per mile |
-| $c_{ij}$ | Cost of driving arc $(i,j)$: $\alpha t_{ij} + \beta d_{ij}$ | derived | \$ |
+| $c^{\text{labor}}$ | Driver labor cost per driving minute | 7.25 / 60 = 0.120833 | \$ per minute |
+| $c^{\text{fuel}}$ | Fuel cost per mile | 2.70 / 21 = 0.128571 | \$ per mile |
+| $c^{\text{ship}}$ | Direct shipping rate, depot to bank | 1.00 | \$ per mile |
+| $c_{ij}$ | Cost of driving arc $(i,j)$: $c^{\text{labor}} t_{ij} + c^{\text{fuel}} d_{ij}$ | derived | \$ |
 | $K$ | Maximum routes in the week (one per weekday) | 5 | routes |
 | $T$ | Maximum driving time per route, including the return | 720 | minutes |
 | $e_i$ | Fastest possible drive from the bank to depot $i$ | shortest path over $t$ | minutes |
@@ -50,7 +50,7 @@ The model has 1,368 binary variables (1,332 arcs and 36 shipping decisions) and 
 Minimize total weekly cost: driver labor and fuel for every truck leg, including departures from and returns to the bank, plus direct shipping.
 
 $$
-\min \; \sum_{(i,j) \in A} \left( \alpha\, t_{ij} + \beta\, d_{ij} \right) x_{ij} \;+\; \sum_{i \in C} r\, d_{iB}\, s_i
+\min \; \sum_{(i,j) \in A} \left( c^{\text{labor}}\, t_{ij} + c^{\text{fuel}}\, d_{ij} \right) x_{ij} \;+\; \sum_{i \in C} c^{\text{ship}}\, d_{iB}\, s_i
 $$
 
 The first sum is labor plus fuel. For a route with $T$ minutes and $D$ miles it equals $7.25 \times T/60 + (2.70/21) \times D$, the route-cost formula in the case. The second sum charges \$1.00 per mile of the one-way depot-to-bank distance, once per shipping depot, regardless of volume. The three components (labor, fuel, shipping) are reported separately.
@@ -124,7 +124,7 @@ $$
 | 3. Pickup vs. shipping is decided for every depot; a shipping depot is excluded from routes | $s_i$ is a free decision for all 36 depots; $s_i = 1$ forces all of depot $i$'s legs to 0 through (1) and (2) |
 | 4. Use the supplied times and distances, keeping direction | $t_{ij}$ and $d_{ij}$ are read pair by pair; arcs $(i,j)$ and $(j,i)$ are separate variables |
 | 5. A visit or shipment removes all milk; truck volume, loading time, opening hours and transit time are ignored | No volume, load or service-time terms appear; shipping does not use driver time |
-| Cost inputs | Objective uses $\alpha = 7.25/60$, $\beta = 2.70/21$ and $r = 1.00$ unrounded, on every leg including departure and return |
+| Cost inputs | Objective uses $c^{\text{labor}} = 7.25/60$, $c^{\text{fuel}} = 2.70/21$ and $c^{\text{ship}} = 1.00$ unrounded, on every leg including departure and return |
 | 6. Freezer capacity and expiration are outside the model | Not modeled (see Limitations) |
 
 ## Assumptions
@@ -141,7 +141,7 @@ These are the same assumptions used for the Part A plan, so the two solutions ca
 
 ## Implementation and Solver Status
 
-The formulation is implemented in `optimization_model/optimized_collection.ipynb` as a Pyomo `AbstractModel`. Each constraint above is one Pyomo rule with a matching name (for example, constraint (6) is `Time_Flow_Rule`), and the data come from the two workbooks in the repository's `Data` folder. The model has 2,700 variables and was solved twice on the same data. The first solve used GLPK (Pyomo solver `glpk`) with a 1,200-second time limit, GLPK's cutting planes, and its feasibility-pump heuristic. The lower bound is read from GLPK's branch-and-bound log. The second solve used HiGHS (Pyomo solver `appsi_highs`) with the same time limit, on a separate copy of the model.
+The formulation is implemented in `optimized_collection.ipynb` as a Pyomo `AbstractModel`. Each constraint above is one Pyomo rule with a matching name (for example, constraint (6) is `Time_Flow_Rule`), and the data come from the given spreadsheets from class. The model has 2,700 variables and was solved twice on the same data. The first solve used GLPK (Pyomo solver `glpk`) with a 1,200-second time limit. The lower bound is read from GLPK's branch-and-bound log. The second solve used HiGHS (Pyomo solver `appsi_highs`) with the same time limit, on a separate copy of the model.
 
 Solution 2 is the HiGHS plan, which HiGHS proved optimal at \$655.31. GLPK stopped at its time limit with a feasible plan \$32.73 more expensive.
 
@@ -149,7 +149,7 @@ Solution 2 is the HiGHS plan, which HiGHS proved optimal at \$655.31. GLPK stopp
 | --- | --- | --- |
 | Termination condition | Time limit reached (1,200 s) | Optimal |
 | Best plan found (objective) | \$688.04 | \$655.31 |
-| Lower bound on the minimum cost | \$581.49 | \$655.31 |
+| Lower bound on the minimum cost | \$581.36 | \$655.31 |
 | Optimality gap | 15.5% | 0% (within HiGHS's 0.01% tolerance) |
 | Status | Feasible, not proven optimal | **Proven optimal** |
 | Routes used | 4 of 5 | 4 of 5 (Monday–Thursday) |

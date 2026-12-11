@@ -1,10 +1,10 @@
 # Customer Document - Part B
 
-This is the optimized one-week collection plan (Solution 2) for the Oklahoma Mothers' Milk Bank. All 36 depots receive a truck pickup over four days, Monday through Thursday, with Friday left free and no direct shipments. The plan costs \$655.31 per week: \$191.06 (22.6%) less than the Solution 1 plan. It is the lowest-cost plan possible under the operating rules and cost inputs for this exercise.
+This is the optimized one-week collection plan (Solution 2) for the Oklahoma Mothers' Milk Bank. All 36 depots receive a truck pickup over four days, Monday through Thursday, with Friday left free and no direct shipments. The plan costs \$655.31 per week: \$191.06 (22.6%) less than the Solution 1 plan. It is the lowest-cost plan possible under the operating rules and cost inputs for this case study.
 
 ## Schedule
 
-There are four routes, Monday through Thursday. Each starts and ends at the Oklahoma Mothers' Milk Bank. Friday has no route.
+There are four routes, Monday through Thursday. Each starts and ends at the Oklahoma Mothers' Milk Bank. Friday has no route. However, each day is interchangeable and the solution would still be optimal. This is just sorted by longest route first.
 
 **Direct shipments:** None. Every depot is picked up by the truck.
 
@@ -56,7 +56,6 @@ There are four routes, Monday through Thursday. Each starts and ends at the Okla
 10. Canadian Valley
 11. Integris Baptist
 
-The routes can run on any four weekdays. They are listed from longest to shortest driving time.
 
 ## Cost Breakdown
 
